@@ -1,0 +1,20 @@
+name: Sync app from work repo
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy files from GekkeTovie/Pollinations
+        run: |
+          git clone --depth 1 --branch freebuff/a8d5c0ee74306d73dba6cb64 https://github.com/GekkeTovie/Pollinations.git /tmp/src
+          cp -a /tmp/src/apps/the-brass-bench/. .
+      - name: Commit and push
+        run: |
+          git config user.name "GekkeTovie"
+          git config user.email "GekkeTovie@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; else git commit -m "Apply the review fixes from the work repo"; git push; fi
